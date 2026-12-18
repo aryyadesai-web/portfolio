@@ -98,18 +98,18 @@ document.addEventListener("DOMContentLoaded", () => {
       const sphereGeometry = new THREE.SphereGeometry(1.48, 96, 96);
 
       const sphereMaterial = new THREE.MeshPhysicalMaterial({
-        color: 0x397da8,
-        metalness: 0.12,
-        roughness: 0.12,
-        transmission: 0.48,
-        thickness: 1.8,
-        ior: 1.34,
-        clearcoat: 1,
-        clearcoatRoughness: 0.035,
-        transparent: true,
-        opacity: 0.82,
-        side: THREE.DoubleSide
-      });
+  color: 0x123c70,
+  metalness: 0.22,
+  roughness: 0.18,
+  transmission: 0.22,
+  thickness: 1.4,
+  ior: 1.34,
+  clearcoat: 1,
+  clearcoatRoughness: 0.06,
+  transparent: true,
+  opacity: 0.94,
+  side: THREE.DoubleSide
+});
 
       const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
       sphereGroup.add(sphere);
