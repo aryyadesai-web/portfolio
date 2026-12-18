@@ -1,433 +1,252 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-  const $ = (selector) => document.querySelector(selector);
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
+  // Scroll progress
+  const progress = $("#scrollProgress");
 
-  const finePointer = window.matchMedia(
-    "(pointer: fine)"
-  ).matches;
+  function updateProgress() {
+    if (!progress) return;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = `${total > 0 ? (window.scrollY / total) * 100 : 0}%`;
+  }
 
-  /* =========================================
-     1. DARK THEME ONLY
-  ========================================= */
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
 
-  document.documentElement.dataset.theme = "dark";
-  localStorage.removeItem("arya-theme");
+  // Pointer-following fog
+  const fog = $("#fogLight");
 
-  /* =========================================
-     2. MOBILE NAVIGATION
-  ========================================= */
+  if (fog && window.matchMedia("(pointer: fine)").matches && !reducedMotion) {
+    document.body.classList.add("has-pointer");
 
+    window.addEventListener("pointermove", event => {
+      fog.style.left = `${event.clientX}px`;
+      fog.style.top = `${event.clientY}px`;
+    }, { passive: true });
+  }
+
+  // Mobile navigation
   const menuToggle = $("#menuToggle");
   const navLinks = $("#navLinks");
 
   if (menuToggle && navLinks) {
     menuToggle.addEventListener("click", () => {
       const isOpen = navLinks.classList.toggle("open");
-
-      menuToggle.setAttribute(
-        "aria-expanded",
-        String(isOpen)
-      );
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
-    navLinks.querySelectorAll("a").forEach((link) => {
+    $$("a", navLinks).forEach(link => {
       link.addEventListener("click", () => {
         navLinks.classList.remove("open");
         menuToggle.setAttribute("aria-expanded", "false");
       });
     });
-
-    document.addEventListener("click", (event) => {
-      if (
-        !navLinks.contains(event.target) &&
-        !menuToggle.contains(event.target)
-      ) {
-        navLinks.classList.remove("open");
-        menuToggle.setAttribute("aria-expanded", "false");
-      }
-    });
   }
 
-  /* =========================================
-     3. DARK ATMOSPHERIC POINTER FOG
-     No dot. No ring. No cursor replacement.
-  ========================================= */
-
-  const fog = $("#fogLight");
-
-  if (fog && finePointer && !reducedMotion) {
-    document.body.classList.add("has-pointer");
-
-    let currentX = window.innerWidth / 2;
-    let currentY = window.innerHeight / 2;
-
-    let targetX = currentX;
-    let targetY = currentY;
-
-    window.addEventListener(
-      "pointermove",
-      (event) => {
-        targetX = event.clientX;
-        targetY = event.clientY;
-      },
-      { passive: true }
-    );
-
-    function animateFog() {
-      currentX += (targetX - currentX) * 0.075;
-      currentY += (targetY - currentY) * 0.075;
-
-      fog.style.left = `${currentX}px`;
-      fog.style.top = `${currentY}px`;
-
-      requestAnimationFrame(animateFog);
-    }
-
-    animateFog();
-  } else if (fog) {
-    fog.style.display = "none";
-  }
-
-  /* =========================================
-     4. SCROLL PROGRESS
-  ========================================= */
-
-  const progress = $("#scrollProgress");
-
-  function updateProgress() {
-    if (!progress) return;
-
-    const scrollableHeight =
-      document.documentElement.scrollHeight - window.innerHeight;
-
-    const percentage = scrollableHeight > 0
-      ? (window.scrollY / scrollableHeight) * 100
-      : 0;
-
-    progress.style.width = `${percentage}%`;
-  }
-
-  window.addEventListener(
-    "scroll",
-    updateProgress,
-    { passive: true }
-  );
-
-  updateProgress();
-
-  /* =========================================
-     5. THREE.JS LIQUID GLASS SCULPTURE
-  ========================================= */
-
+  // NEW 3D GLASS SPHERE
   const canvas = $("#liquidScene");
-  const sceneWrap = $("#sceneWrap");
-  const fallbackOrb = $("#fallbackOrb");
+  const container = $("#sceneWrap");
+  const fallback = $("#fallbackOrb");
 
-  function showFallback() {
-    if (canvas) {
-      canvas.style.display = "none";
-    }
-
-    if (fallbackOrb) {
-      fallbackOrb.style.display = "block";
-      fallbackOrb.classList.remove("fallback-hidden");
-    }
-  }
-
-  function initialiseLiquidScene() {
-    if (!canvas || !sceneWrap || !window.THREE) {
-      showFallback();
-      return;
-    }
-
-    let renderer;
-    let animationFrame;
-    let resizeObserver;
-
+  if (canvas && container && window.THREE) {
     try {
       const THREE = window.THREE;
 
+      // Remove any old image overlay inside the scene
+      const oldImage = $(".liquid-orb-image", container);
+      if (oldImage) oldImage.style.display = "none";
+
       const scene = new THREE.Scene();
 
-      const camera = new THREE.PerspectiveCamera(
-        38,
-        1,
-        0.1,
-        100
-      );
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.set(0, 0, 6);
 
-      camera.position.set(0, 0, 6.2);
-
-      renderer = new THREE.WebGLRenderer({
+      const renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
         antialias: true,
         powerPreference: "high-performance"
       });
 
-      renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, 2)
-      );
-
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.25;
+      renderer.toneMappingExposure = 1.2;
 
-      /* Procedural environment for glass reflections */
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xb8dfff, 1.1));
 
-      const environmentCanvas = document.createElement("canvas");
-
-      environmentCanvas.width = 1024;
-      environmentCanvas.height = 512;
-
-      const context = environmentCanvas.getContext("2d");
-
-      const environmentGradient = context.createLinearGradient(
-        0,
-        0,
-        0,
-        512
-      );
-
-      environmentGradient.addColorStop(0, "#e5faff");
-      environmentGradient.addColorStop(0.18, "#6caed8");
-      environmentGradient.addColorStop(0.42, "#173b66");
-      environmentGradient.addColorStop(0.65, "#06182f");
-      environmentGradient.addColorStop(0.82, "#397fbd");
-      environmentGradient.addColorStop(1, "#d2f6ff");
-
-      context.fillStyle = environmentGradient;
-      context.fillRect(0, 0, 1024, 512);
-
-      const reflection = context.createRadialGradient(
-        300, 120, 5,
-        300, 120, 220
-      );
-
-      reflection.addColorStop(
-        0,
-        "rgba(255,255,255,0.95)"
-      );
-
-      reflection.addColorStop(
-        0.18,
-        "rgba(153,226,255,0.55)"
-      );
-
-      reflection.addColorStop(
-        1,
-        "rgba(80,160,220,0)"
-      );
-
-      context.fillStyle = reflection;
-      context.fillRect(0, 0, 1024, 512);
-
-      const environmentTexture = new THREE.CanvasTexture(
-        environmentCanvas
-      );
-
-      environmentTexture.mapping =
-        THREE.EquirectangularReflectionMapping;
-
-      environmentTexture.colorSpace = THREE.SRGBColorSpace;
-
-      scene.environment = environmentTexture;
-
-      /* Lighting */
-
-      scene.add(
-        new THREE.AmbientLight(0xc4eaff, 0.75)
-      );
-
-      const keyLight = new THREE.PointLight(
-        0x9eeaff,
-        85,
-        20
-      );
-
-      keyLight.position.set(-3, 3, 4);
-      scene.add(keyLight);
-
-      const blueLight = new THREE.PointLight(
-        0x398dff,
-        100,
-        20
-      );
-
-      blueLight.position.set(3, -2, 3);
-      scene.add(blueLight);
-
-      const rimLight = new THREE.PointLight(
-        0xffffff,
-        65,
-        18
-      );
-
-      rimLight.position.set(0, 3, -4);
-      scene.add(rimLight);
-
-      const cyanLight = new THREE.PointLight(
-        0x36d7ed,
-        40,
-        14
-      );
-
-      cyanLight.position.set(-2, -3, 2);
+      const cyanLight = new THREE.PointLight(0x65dfff, 6, 18);
+      cyanLight.position.set(3, 2, 4);
       scene.add(cyanLight);
 
-      /* Main organic sculpture */
+      const violetLight = new THREE.PointLight(0x778dff, 4, 18);
+      violetLight.position.set(-3, 2, 3);
+      scene.add(violetLight);
 
-      const geometry = new THREE.IcosahedronGeometry(
-        1.48,
-        64
-      );
+      const whiteLight = new THREE.PointLight(0xffffff, 3, 16);
+      whiteLight.position.set(0, -3, -2);
+      scene.add(whiteLight);
 
-      const originalPositions =
-        geometry.attributes.position.array.slice();
+      // Main rotating sphere
+      const sphereGroup = new THREE.Group();
+      scene.add(sphereGroup);
 
-      const material = new THREE.MeshPhysicalMaterial({
-        color: 0x8bdcff,
+      const sphereGeometry = new THREE.SphereGeometry(1.48, 96, 96);
+
+      const sphereMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0x397da8,
         metalness: 0.12,
-        roughness: 0.055,
-        transmission: 0.72,
-        thickness: 2.1,
-        ior: 1.36,
+        roughness: 0.12,
+        transmission: 0.48,
+        thickness: 1.8,
+        ior: 1.34,
         clearcoat: 1,
-        clearcoatRoughness: 0.025,
-        envMapIntensity: 1.7,
+        clearcoatRoughness: 0.035,
         transparent: true,
-        opacity: 1,
+        opacity: 0.82,
         side: THREE.DoubleSide
       });
 
-      const liquid = new THREE.Mesh(
-        geometry,
-        material
-      );
+      const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+      sphereGroup.add(sphere);
 
-      scene.add(liquid);
-
-      /* Inner glow */
-
-      const innerCore = new THREE.Mesh(
-        new THREE.SphereGeometry(0.72, 48, 48),
+      // Inner blue glow
+      const innerSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.12, 64, 64),
         new THREE.MeshBasicMaterial({
-          color: 0x48aaff,
+          color: 0x103d65,
           transparent: true,
-          opacity: 0.12,
-          side: THREE.BackSide
+          opacity: 0.32
         })
       );
+      sphereGroup.add(innerSphere);
 
-      scene.add(innerCore);
-
-      /* Orbital rings */
-
-      const ringOne = new THREE.Mesh(
-        new THREE.TorusGeometry(1.9, 0.009, 8, 180),
+      // Thin luminous outer outline
+      const outline = new THREE.Mesh(
+        new THREE.TorusGeometry(1.5, 0.009, 12, 220),
         new THREE.MeshBasicMaterial({
           color: 0x9deaff,
           transparent: true,
-          opacity: 0.48
+          opacity: 0.65
         })
       );
+      sphereGroup.add(outline);
 
-      ringOne.rotation.set(1.12, 0.3, 0.2);
-      scene.add(ringOne);
-
-      const ringTwo = new THREE.Mesh(
-        new THREE.TorusGeometry(2.05, 0.006, 8, 180),
+      // Second orbit ring
+      const orbitRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.85, 0.006, 10, 220),
         new THREE.MeshBasicMaterial({
-          color: 0x4e9fff,
+          color: 0x66cfff,
           transparent: true,
-          opacity: 0.35
+          opacity: 0.42
         })
       );
 
-      ringTwo.rotation.set(0.45, 1.2, 0.4);
-      scene.add(ringTwo);
+      orbitRing.rotation.set(1.08, 0.32, 0.15);
+      sphereGroup.add(orbitRing);
 
-      /* Floating particles */
+      // Create initials using a transparent canvas texture
+      const initialsCanvas = document.createElement("canvas");
+      initialsCanvas.width = 512;
+      initialsCanvas.height = 512;
 
-      const particleGroup = new THREE.Group();
+      const context = initialsCanvas.getContext("2d");
+
+      context.clearRect(0, 0, 512, 512);
+
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+
+      context.font = "800 205px Arial";
+      context.fillStyle = "#f4fbff";
+      context.shadowColor = "rgba(160, 230, 255, 0.45)";
+      context.shadowBlur = 22;
+      context.fillText("A", 225, 265);
+
+      context.shadowBlur = 12;
+      context.font = "400 85px Arial";
+      context.fillStyle = "#78e1ff";
+      context.fillText("D", 345, 190);
+
+      const initialsTexture = new THREE.CanvasTexture(initialsCanvas);
+      initialsTexture.colorSpace = THREE.SRGBColorSpace;
+
+      const initialsMaterial = new THREE.MeshBasicMaterial({
+        map: initialsTexture,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+
+      const initials = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.8, 1.8),
+        initialsMaterial
+      );
+
+      initials.position.set(0, 0, 1.0);
+      sphereGroup.add(initials);
+
+      // Small floating particles
       const particles = [];
 
-      for (let i = 0; i < 36; i++) {
-        const size = 0.009 + Math.random() * 0.018;
-
+      for (let i = 0; i < 35; i++) {
         const particle = new THREE.Mesh(
-          new THREE.SphereGeometry(size, 10, 10),
+          new THREE.SphereGeometry(Math.random() * 0.018 + 0.008, 10, 10),
           new THREE.MeshBasicMaterial({
-            color: i % 2 === 0
-              ? 0xa8edff
-              : 0x5daaff,
+            color: i % 2 ? 0x8be8ff : 0xb6c9ff,
             transparent: true,
-            opacity: 0.72
+            opacity: 0.7
           })
         );
 
-        const x = (Math.random() - 0.5) * 5;
-        const y = (Math.random() - 0.5) * 5;
-        const z = (Math.random() - 0.5) * 2;
+        particle.position.set(
+          (Math.random() - 0.5) * 5,
+          (Math.random() - 0.5) * 5,
+          (Math.random() - 0.5) * 2
+        );
 
-        particle.position.set(x, y, z);
-        particleGroup.add(particle);
+        scene.add(particle);
 
         particles.push({
           mesh: particle,
-          x,
-          y,
-          z,
-          speed: 0.25 + Math.random() * 0.55,
-          phase: Math.random() * Math.PI * 2
+          y: particle.position.y,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.7 + 0.25
         });
       }
 
-      scene.add(particleGroup);
-
-      /* Mouse interaction with sculpture */
-
+      // Mouse interaction
       let targetX = 0;
       let targetY = 0;
-
-      let currentX = 0;
-      let currentY = 0;
+      let pointerX = 0;
+      let pointerY = 0;
 
       if (!reducedMotion) {
-        sceneWrap.addEventListener(
-          "pointermove",
-          (event) => {
-            const bounds = sceneWrap.getBoundingClientRect();
+        container.addEventListener("pointermove", event => {
+          const bounds = container.getBoundingClientRect();
 
-            targetX =
-              ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+          targetX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+          targetY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
+        }, { passive: true });
 
-            targetY =
-              ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
-          },
-          { passive: true }
-        );
-
-        sceneWrap.addEventListener("pointerleave", () => {
+        container.addEventListener("pointerleave", () => {
           targetX = 0;
           targetY = 0;
         });
       }
 
-      /* Responsive canvas sizing */
-
+      // Responsive canvas
       function resizeScene() {
-        const width = sceneWrap.clientWidth;
-        const height = sceneWrap.clientHeight;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
 
         if (!width || !height) return;
 
         renderer.setSize(width, height, false);
-
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
       }
@@ -435,253 +254,135 @@ document.addEventListener("DOMContentLoaded", () => {
       resizeScene();
 
       if ("ResizeObserver" in window) {
-        resizeObserver = new ResizeObserver(resizeScene);
-        resizeObserver.observe(sceneWrap);
+        new ResizeObserver(resizeScene).observe(container);
       } else {
         window.addEventListener("resize", resizeScene);
       }
 
-      /* Animation */
-
+      // Animation
       const clock = new THREE.Clock();
 
       function animate() {
-        animationFrame = requestAnimationFrame(animate);
+        requestAnimationFrame(animate);
 
-        const time = reducedMotion
-          ? 0
-          : clock.getElapsedTime();
+        const time = reducedMotion ? 0 : clock.getElapsedTime();
 
-        currentX += (targetX - currentX) * 0.035;
-        currentY += (targetY - currentY) * 0.035;
+        pointerX += (targetX - pointerX) * 0.045;
+        pointerY += (targetY - pointerY) * 0.045;
 
-        const positions =
-          geometry.attributes.position.array;
+        sphereGroup.rotation.y = time * 0.16 + pointerX * 0.24;
+        sphereGroup.rotation.x = Math.sin(time * 0.3) * 0.07 + pointerY * 0.16;
 
-        for (
-          let i = 0;
-          i < positions.length;
-          i += 3
-        ) {
-          const x = originalPositions[i];
-          const y = originalPositions[i + 1];
-          const z = originalPositions[i + 2];
+        sphereGroup.position.y = Math.sin(time * 0.65) * 0.06;
 
-          const waveA =
-            Math.sin(x * 2.1 + time * 0.65) *
-            Math.cos(y * 2.4 - time * 0.5);
+        orbitRing.rotation.z = time * 0.12;
+        orbitRing.rotation.x = 1.08 + pointerY * 0.08;
 
-          const waveB =
-            Math.sin(z * 2.7 + time * 0.4) *
-            Math.cos((x + y) * 1.5 + time * 0.35);
-
-          const waveC =
-            Math.sin((x - z) * 2 + time * 0.28);
-
-          const displacement =
-            1 +
-            waveA * 0.045 +
-            waveB * 0.028 +
-            waveC * 0.018;
-
-          positions[i] = x * displacement;
-          positions[i + 1] = y * displacement;
-          positions[i + 2] = z * displacement;
-        }
-
-        geometry.attributes.position.needsUpdate = true;
-        geometry.computeVertexNormals();
-
-        liquid.rotation.y =
-          time * 0.12 + currentX * 0.22;
-
-        liquid.rotation.x =
-          Math.sin(time * 0.24) * 0.12 +
-          currentY * 0.16;
-
-        liquid.rotation.z =
-          Math.sin(time * 0.18) * 0.07;
-
-        liquid.position.y =
-          Math.sin(time * 0.7) * 0.07;
-
-        innerCore.rotation.y = -time * 0.12;
-        innerCore.rotation.x = time * 0.08;
-        innerCore.position.copy(liquid.position);
-
-        ringOne.rotation.z = time * 0.09;
-        ringTwo.rotation.z = -time * 0.07;
-
-        particles.forEach((item) => {
-          item.mesh.position.y =
-            item.y +
-            Math.sin(time * item.speed + item.phase) * 0.12;
-
-          item.mesh.position.x =
-            item.x +
-            Math.cos(time * item.speed * 0.45 + item.phase) * 0.05;
+        particles.forEach(p => {
+          p.mesh.position.y = p.y + Math.sin(time * p.speed + p.phase) * 0.1;
         });
 
-        keyLight.position.x =
-          -3 + Math.sin(time * 0.45) * 0.55;
-
-        blueLight.position.y =
-          -2 + Math.cos(time * 0.4) * 0.6;
+        cyanLight.position.x = 3 + Math.sin(time * 0.45) * 0.45;
+        violetLight.position.y = 2 + Math.cos(time * 0.4) * 0.45;
 
         renderer.render(scene, camera);
       }
 
-      fallbackOrb?.classList.add("fallback-hidden");
-      canvas.style.display = "block";
+      if (fallback) fallback.style.display = "none";
 
+      canvas.style.display = "block";
       animate();
 
-      /* Pause rendering when browser tab is hidden */
-
-      document.addEventListener("visibilitychange", () => {
-        cancelAnimationFrame(animationFrame);
-
-        if (!document.hidden) {
-          animate();
-        }
-      });
-
     } catch (error) {
-      console.error(
-        "Liquid sculpture initialisation failed:",
-        error
-      );
-
-      cancelAnimationFrame(animationFrame);
-
-      if (resizeObserver) {
-        resizeObserver.disconnect();
-      }
-
-      try {
-        renderer?.dispose();
-      } catch (_) {
-        // CSS fallback remains available.
-      }
-
-      showFallback();
+      console.error("3D sphere could not be initialized:", error);
+      if (fallback) fallback.style.display = "block";
     }
   }
 
-  initialiseLiquidScene();
+  // Reveal six expertise cards in two groups
+  const skillCards = $$(".skills-grid .skill-card");
 
-  /* =========================================
-     6. SCROLL REVEAL ANIMATIONS
-  ========================================= */
+  if (skillCards.length) {
+    skillCards.forEach(card => {
+      card.style.opacity = "0";
+      card.style.transform = "translateY(24px)";
+      card.style.transition = "opacity .65s ease, transform .65s ease";
+    });
 
-  const revealElements = document.querySelectorAll(
-    ".section-index, .about-grid, .stat-card, " +
-    ".section-heading-row, .skill-card, .project-card, " +
-    ".experience-card, .contact-content"
-  );
+    let skillsRevealed = false;
 
-  revealElements.forEach((element) => {
-    element.classList.add("reveal");
-  });
+    const revealSkills = () => {
+      if (skillsRevealed) return;
+      skillsRevealed = true;
 
-  document.body.classList.add("reveal-ready");
+      skillCards.forEach((card, index) => {
+        const groupDelay = index < 3 ? 0 : 700;
+        const itemDelay = (index % 3) * 130;
 
-  if (
-    "IntersectionObserver" in window &&
-    !reducedMotion
-  ) {
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          }
+        card.style.transitionDelay = `${groupDelay + itemDelay}ms`;
+
+        requestAnimationFrame(() => {
+          card.style.opacity = "1";
+          card.style.transform = "translateY(0)";
         });
-      },
-      {
-        threshold: 0.12,
-        rootMargin: "0px 0px -35px 0px"
-      }
-    );
+      });
+    };
 
-    revealElements.forEach((element) => {
-      revealObserver.observe(element);
-    });
-  } else {
-    revealElements.forEach((element) => {
-      element.classList.add("visible");
-    });
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      revealSkills();
+    } else {
+      const skillsSection = $("#skills");
+
+      if (skillsSection) {
+        const skillsObserver = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            revealSkills();
+            skillsObserver.disconnect();
+          }
+        }, { threshold: 0.18 });
+
+        skillsObserver.observe(skillsSection);
+      } else {
+        revealSkills();
+      }
+    }
   }
 
-  /* =========================================
-     7. PROJECT CARD 3D TILT
-  ========================================= */
+  // Scroll reveals for project, experience and statistic cards
+  const otherRevealItems = $$(".project-card, .experience-card, .stat-card");
 
-  if (finePointer && !reducedMotion) {
-    document.querySelectorAll("a.project-card").forEach((card) => {
-      card.addEventListener("pointermove", (event) => {
-        const bounds = card.getBoundingClientRect();
+  if (otherRevealItems.length && "IntersectionObserver" in window && !reducedMotion) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
 
-        const x =
-          (event.clientX - bounds.left) / bounds.width;
+    otherRevealItems.forEach(item => observer.observe(item));
+  }
 
-        const y =
-          (event.clientY - bounds.top) / bounds.height;
+  // Project card pointer tilt
+  if (!reducedMotion && window.matchMedia("(pointer: fine)").matches) {
+    $$(".project-card").forEach(card => {
+      card.addEventListener("pointermove", event => {
+        const rect = card.getBoundingClientRect();
+
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
 
         const rotateY = (x - 0.5) * 5;
         const rotateX = (0.5 - y) * 5;
 
         card.style.transform =
-          `perspective(900px) rotateX(${rotateX}deg) ` +
-          `rotateY(${rotateY}deg) translateY(-4px)`;
+          `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
       });
 
       card.addEventListener("pointerleave", () => {
-        card.style.transform =
-          "perspective(900px) rotateX(0deg) " +
-          "rotateY(0deg) translateY(0)";
+        card.style.transform = "";
       });
     });
   }
-
-  /* =========================================
-     8. ACTIVE NAVIGATION LINK
-  ========================================= */
-
-  const sections = document.querySelectorAll(
-    "main section[id]"
-  );
-
-  const navItems = document.querySelectorAll(
-    ".nav-links a"
-  );
-
-  if ("IntersectionObserver" in window) {
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-
-          navItems.forEach((link) => {
-            const target = link.getAttribute("href");
-
-            link.classList.toggle(
-              "active",
-              target === `#${entry.target.id}`
-            );
-          });
-        });
-      },
-      {
-        rootMargin: "-35% 0px -55% 0px"
-      }
-    );
-
-    sections.forEach((section) => {
-      sectionObserver.observe(section);
-    });
-  }
-
-  console.info("Arya portfolio successfully initialised.");
 });
