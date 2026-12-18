@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -5,15 +6,633 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#06101e">
   <meta name="description" content="Arya Asween Desai — Computer Science, software development and AI projects.">
-  <title>Arya Desai | Digital Portfolio</title>
+  <title>Arya Asween Desai | Portfolio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
   <script src="script.js" defer></script>
+
+  <style>
+    /* HERO NAME */
+    .name-heading {
+      font-size: clamp(4rem, 7vw, 6.8rem);
+      line-height: .98;
+      letter-spacing: -.075em;
+      font-weight: 800;
+    }
+
+    /* LIQUID GLASS DESKTOP */
+    .desktop-art {
+      height: 600px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desktop-art .art-topline {
+      top: 12px;
+    }
+
+    .desktop-scene {
+      position: absolute;
+      inset: 65px 0 35px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1200px;
+    }
+
+    .desktop-monitor {
+      width: min(100%, 540px);
+      position: relative;
+      animation: desktopFloat 7s ease-in-out infinite;
+      filter: drop-shadow(0 35px 45px rgba(0,0,0,.3));
+    }
+
+    @keyframes desktopFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    .monitor-frame {
+      position: relative;
+      padding: 11px;
+      border: 1px solid rgba(183,230,255,.55);
+      border-radius: 22px;
+      background: linear-gradient(145deg,rgba(215,246,255,.28),rgba(35,84,119,.2) 35%,rgba(4,18,37,.85)),rgba(39,92,132,.3);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,.55),inset 0 -2px 8px rgba(0,0,0,.3),0 0 35px rgba(93,197,245,.15);
+      backdrop-filter: blur(25px);
+    }
+
+    .monitor-camera {
+      position: absolute;
+      z-index: 5;
+      top: 5px;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #78cde9;
+      box-shadow: 0 0 7px #78dfff;
+    }
+
+    .monitor-screen {
+      position: relative;
+      min-height: 345px;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid rgba(153,220,255,.25);
+      border-radius: 13px;
+      background: #07192d;
+    }
+
+    .desktop-wallpaper {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 25%,rgba(94,200,255,.34),transparent 37%),radial-gradient(ellipse at 25% 85%,rgba(39,119,183,.28),transparent 45%),linear-gradient(140deg,#183d5c,#07192d 60%,#061326);
+    }
+
+    .desktop-wallpaper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(172,224,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(172,224,255,.055) 1px,transparent 1px);
+      background-size: 25px 25px;
+    }
+
+    .desktop-wallpaper::after {
+      content: "";
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      top: 20%;
+      right: 5%;
+      border: 1px solid rgba(167,229,255,.18);
+      border-radius: 50%;
+      box-shadow: inset 0 0 45px rgba(116,211,255,.13),0 0 60px rgba(84,189,255,.12);
+      background: radial-gradient(circle at 30% 25%,rgba(199,244,255,.19),transparent 65%);
+    }
+
+    .desktop-menu {
+      position: relative;
+      z-index: 2;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 15px;
+      border-bottom: 1px solid rgba(164,221,255,.15);
+      background: rgba(9,30,49,.55);
+      color: #c9eaff;
+      font: 8px 'DM Mono',monospace;
+      letter-spacing: .6px;
+      backdrop-filter: blur(18px);
+    }
+
+    .desktop-menu span:first-child { color: #9cecff; }
+    .desktop-menu span:last-child { color: #8de8c4; }
+
+    .desktop-icons {
+      position: absolute;
+      z-index: 3;
+      top: 58px;
+      left: 17px;
+      display: grid;
+      gap: 17px;
+    }
+
+    .desktop-icon {
+      width: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: #e1f5ff;
+      text-shadow: 0 1px 5px #001;
+    }
+
+    .desktop-icon span {
+      display: grid;
+      place-items: center;
+      width: 29px;
+      height: 29px;
+      border: 1px solid rgba(178,229,255,.3);
+      border-radius: 9px;
+      background: rgba(125,201,241,.18);
+      backdrop-filter: blur(12px);
+      color: var(--cyan);
+      font-size: 15px;
+    }
+
+    .desktop-icon small { font: 7px 'DM Mono',monospace; }
+
+    .desktop-center {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 280px;
+      padding: 65px 15px 55px 85px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .terminal-label {
+      color: #9bdcf4;
+      font: 8px 'DM Mono',monospace;
+      letter-spacing: 2px;
+    }
+
+    .desktop-center h2 {
+      margin-top: 13px;
+      color: #effaff;
+      font-size: clamp(31px,4vw,52px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -.06em;
+      text-shadow: 0 0 25px rgba(143,224,255,.2);
+    }
+
+    .desktop-center h2 span { color: #8ee6ff; }
+
+    .desktop-center > p {
+      margin-top: 14px;
+      color: #b3cfe0;
+      font: 8px 'DM Mono',monospace;
+      letter-spacing: 1.3px;
+    }
+
+    .terminal-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 23px;
+      color: #91e8c9;
+      font: 8px 'DM Mono',monospace;
+    }
+
+    .terminal-line b { color: #c5dce9; font-weight: 400; }
+
+    .terminal-line i {
+      width: 5px;
+      height: 12px;
+      background: var(--cyan);
+      animation: terminalBlink 1s steps(2) infinite;
+    }
+
+    @keyframes terminalBlink { 50% { opacity: 0; } }
+
+    .mini-code-window {
+      position: absolute;
+      z-index: 3;
+      right: 18px;
+      bottom: 48px;
+      width: 175px;
+      overflow: hidden;
+      border: 1px solid rgba(163,225,255,.3);
+      border-radius: 10px;
+      background: rgba(5,19,35,.78);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.1);
+      backdrop-filter: blur(16px);
+    }
+
+    .mini-window-bar {
+      height: 24px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(155,218,255,.15);
+      color: #a9c9dd;
+      font: 7px 'DM Mono',monospace;
+    }
+
+    .mini-window-bar span:first-child { color: #86d8ed; }
+    .mini-window-bar span:last-child { color: var(--cyan); }
+
+    .mini-code-content {
+      padding: 9px 10px;
+      display: grid;
+      gap: 4px;
+      color: #d2e8f5;
+      font: 7px/1.45 'DM Mono',monospace;
+      white-space: nowrap;
+    }
+
+    .mini-code-content span { display: block; }
+    .mini-code-content i {
+      display: inline-block;
+      width: 15px;
+      color: #668ba5;
+      font-style: normal;
+    }
+    .mini-code-content b { color: #83dcff; font-weight: 500; }
+    .mini-code-content em { color: #e99ac0; font-style: normal; }
+
+    .desktop-status {
+      position: absolute;
+      z-index: 3;
+      left: 15px;
+      bottom: 13px;
+      display: flex;
+      gap: 9px;
+      flex-direction: column;
+      color: #b7d2e3;
+      font: 6px 'DM Mono',monospace;
+      letter-spacing: .5px;
+    }
+
+    .desktop-status span:first-child {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #9ce8ce;
+    }
+
+    .desktop-status i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #83e8c5;
+      box-shadow: 0 0 8px #83e8c5;
+    }
+
+    .desktop-dock {
+      position: absolute;
+      z-index: 4;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid rgba(186,229,255,.25);
+      border-radius: 13px;
+      background: rgba(174,219,245,.13);
+      box-shadow: inset 0 1px rgba(255,255,255,.15),0 5px 20px rgba(0,0,0,.2);
+      backdrop-filter: blur(22px);
+    }
+
+    .desktop-dock span {
+      display: grid;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      border: 1px solid rgba(171,226,255,.2);
+      border-radius: 8px;
+      color: #bcefff;
+      background: rgba(89,174,225,.18);
+      font-size: 13px;
+    }
+
+    .monitor-neck {
+      width: 75px;
+      height: 36px;
+      margin: auto;
+      background: linear-gradient(90deg,#284a65,#91b7ce 50%,#294b67);
+      clip-path: polygon(22% 0,78% 0,100% 100%,0 100%);
+      opacity: .75;
+    }
+
+    .monitor-base {
+      width: 180px;
+      height: 12px;
+      margin: -1px auto 0;
+      border: 1px solid rgba(190,233,255,.45);
+      border-radius: 50%;
+      background: linear-gradient(90deg,#24415c,#9bc3d8,#27455f);
+      box-shadow: 0 8px 18px rgba(0,0,0,.3);
+    }
+
+    .desktop-art .art-caption {
+      position: absolute;
+      left: 2%;
+      bottom: 0;
+    }
+
+    /* REALISTIC PROJECT ANIMATIONS */
+    .project-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition:
+        transform .55s cubic-bezier(.2,.75,.25,1),
+        border-color .4s ease,
+        box-shadow .5s ease;
+      will-change: transform;
+    }
+
+    .project-card::before {
+      content: "";
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(165,231,255,.09) 43%,
+        rgba(255,255,255,.16) 50%,
+        rgba(165,231,255,.07) 57%,
+        transparent 78%
+      );
+      transform: translateX(-110%);
+      transition: opacity .3s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-9px) scale(1.012);
+      border-color: rgba(140,234,255,.58);
+      box-shadow:
+        0 28px 60px rgba(0,0,0,.32),
+        0 0 28px rgba(90,190,245,.1),
+        inset 0 1px rgba(255,255,255,.12);
+    }
+
+    .project-card:hover::before {
+      opacity: 1;
+      animation: projectGlassSweep 1.1s ease forwards;
+    }
+
+    @keyframes projectGlassSweep {
+      to { transform: translateX(110%); }
+    }
+
+    .project-visual {
+      position: relative;
+      isolation: isolate;
+      transform: translateZ(0);
+    }
+
+    .project-visual::before {
+      transition: transform .8s ease, box-shadow .8s ease;
+    }
+
+    .project-visual::after {
+      transition: opacity .6s ease, transform .8s ease;
+      opacity: .65;
+    }
+
+    .project-card:hover .project-visual::before {
+      transform: scale(1.13) rotate(12deg);
+      box-shadow:
+        0 0 55px rgba(103,206,255,.2),
+        inset 0 0 45px rgba(103,206,255,.14);
+    }
+
+    .project-card:hover .project-visual::after {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+
+    .project-graphic {
+      transform: translateZ(22px);
+      transition:
+        transform .65s cubic-bezier(.2,.75,.25,1),
+        text-shadow .5s ease,
+        filter .5s ease;
+    }
+
+    .project-card:hover .project-graphic {
+      transform: translateY(-7px) translateZ(35px) scale(1.08);
+      filter: drop-shadow(0 0 18px rgba(126,222,255,.42));
+      text-shadow: 0 0 35px rgba(126,222,255,.7);
+    }
+
+    .air-graphic { animation: airDrift 5s ease-in-out infinite; }
+    .anhelo-graphic { animation: anheloBreathe 4.5s ease-in-out infinite; }
+    .saksham-graphic { animation: sakshamPulse 3.8s ease-in-out infinite; }
+    .face-graphic { animation: faceScan 5s ease-in-out infinite; }
+
+    @keyframes airDrift {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(8deg); }
+    }
+
+    @keyframes anheloBreathe {
+      0%,100% { text-shadow: 0 0 18px rgba(126,222,255,.25); }
+      50% { text-shadow: 0 0 42px rgba(126,222,255,.7); }
+    }
+
+    @keyframes sakshamPulse {
+      0%,100% { transform: scale(1); opacity: .85; }
+      50% { transform: scale(1.045); opacity: 1; }
+    }
+
+    @keyframes faceScan {
+      0%,100% {
+        transform: translateY(0);
+        filter: drop-shadow(0 0 7px rgba(126,222,255,.2));
+      }
+      50% {
+        transform: translateY(-5px);
+        filter: drop-shadow(0 0 23px rgba(126,222,255,.55));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .desktop-art { height: 520px; }
+      .monitor-screen { min-height: 310px; }
+      .desktop-center { min-height: 245px; }
+    }
+
+    @media (max-width: 600px) {
+      .desktop-art { height: 430px; }
+      .desktop-scene { inset: 60px 0 40px; }
+      .monitor-frame { padding: 7px; border-radius: 15px; }
+      .monitor-screen { min-height: 255px; }
+      .desktop-menu { height: 28px; padding: 0 8px; font-size: 6px; }
+      .desktop-icons { top: 44px; left: 8px; gap: 11px; }
+      .desktop-icon { width: 35px; }
+      .desktop-icon span { width: 24px; height: 24px; font-size: 12px; }
+      .desktop-icon small { font-size: 6px; }
+      .desktop-center { min-height: 210px; padding: 50px 7px 40px 49px; }
+      .terminal-label { font-size: 6px; letter-spacing: 1px; }
+      .desktop-center h2 { font-size: clamp(26px,7vw,38px); }
+      .desktop-center > p { font-size: 6px; letter-spacing: .5px; }
+      .terminal-line { font-size: 6px; gap: 4px; }
+      .desktop-dock { gap: 4px; padding: 5px 7px; }
+      .desktop-dock span { width: 21px; height: 21px; font-size: 10px; }
+      .monitor-neck { height: 25px; }
+      .monitor-base { width: 125px; height: 9px; }
+      .desktop-art .art-caption { bottom: 0; }
+
+      .mini-code-window {
+        right: 7px;
+        bottom: 43px;
+        width: 125px;
+      }
+
+      .mini-window-bar {
+        height: 20px;
+        padding: 0 5px;
+        font-size: 5px;
+      }
+
+      .mini-code-content {
+        padding: 6px;
+        gap: 3px;
+        font-size: 5px;
+      }
+
+      .mini-code-content i { width: 11px; }
+
+      .desktop-status {
+        left: 8px;
+        bottom: 10px;
+        font-size: 5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .project-card,
+      .project-graphic,
+      .project-visual::before,
+      .project-visual::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+
+    /* FOUR ANIMATED PROJECT PREVIEWS */
+    .projects-grid { align-items: stretch; }
+    .project-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+    .project-card .project-visual {
+      width: 100%; min-height: 230px; height: 230px; margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      border-radius: 14px; background: radial-gradient(circle at 50% 45%,#174b68,#071725 76%);
+    }
+    .project-visual > div {
+      width: 86%; max-width: 370px; border: 1px solid rgba(180,230,255,.25);
+      border-radius: 12px; background: rgba(5,20,35,.9);
+      box-shadow: 0 15px 40px rgba(0,0,0,.35);
+      transition: transform .5s ease,box-shadow .5s ease;
+    }
+    .project-card:hover .project-visual > div {
+      transform: translateY(-6px) scale(1.025);
+      box-shadow: 0 22px 45px rgba(0,180,255,.18);
+    }
+    .air-topbar,.anhelo-header,.saksham-header,.face-header {
+      padding: 11px 12px; color: #d9f4ff; font: 9px 'DM Mono',monospace;
+      letter-spacing: 1.5px; border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .air-topbar small { float:right; }
+    .air-topbar span { display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%; background:#75d9ff; }
+    .air-workspace { display:flex; height:155px; }
+    .air-toolbar { padding:13px; line-height:30px; color:#8edfff; border-right:1px solid rgba(255,255,255,.12); }
+    .air-drawing { flex:1; position:relative; display:grid; place-items:center; overflow:hidden; }
+    .air-star { font-size:70px; color:#a9eaff; text-shadow:0 0 25px #38bfff; animation:airRotate 10s linear infinite; }
+    .air-orbit { position:absolute; width:105px; height:105px; border:1px solid rgba(120,220,255,.5); border-radius:50%; animation:orbitPulse 3s ease-in-out infinite; }
+    .air-cursor { position:absolute; right:23%; top:22%; font-size:23px; animation:cursorMove 3s ease-in-out infinite alternate; }
+    .air-drawing > span { position:absolute; bottom:7px; color:#8bcde8; font:8px 'DM Mono',monospace; }
+    @keyframes airRotate { to { transform:rotate(360deg); } }
+    @keyframes orbitPulse { 50% { transform:scale(1.18); opacity:.35; } }
+    @keyframes cursorMove { to { transform:translate(-25px,20px); } }
+
+    .anhelo-header { display:flex; justify-content:space-between; font-size:12px; }
+    .anhelo-header span { color:#75cdb9; font-size:8px; }
+    .anhelo-content { display:flex; min-height:155px; }
+    .anhelo-sidebar { width:45px; padding:13px; line-height:32px; color:#a4d9cb; border-right:1px solid rgba(255,255,255,.1); }
+    .anhelo-main { flex:1; padding:15px; color:#e4f4ef; }
+    .anhelo-main small { color:#83b9aa; font:8px 'DM Mono',monospace; letter-spacing:1px; }
+    .anhelo-main h3 { margin:8px 0 12px; color:#e4f4ef; font-size:17px; }
+    .anhelo-cards { display:flex; gap:9px; }
+    .anhelo-cards div { flex:1; padding:9px; border-radius:7px; background:rgba(120,210,180,.1); color:#a8d9c9; font-size:9px; }
+    .anhelo-cards b { display:block; margin-top:5px; color:#e4fff4; font-size:16px; }
+    .anhelo-progress { height:5px; margin:12px 0 5px; overflow:hidden; border-radius:10px; background:#233c3a; }
+    .anhelo-progress span { display:block; width:75%; height:100%; background:#75d8b6; animation:progressMove 3s ease-in-out infinite alternate; }
+    @keyframes progressMove { to { width:92%; } }
+
+    .saksham-header { display:flex; justify-content:space-between; }
+    .saksham-header span,.saksham-footer { color:#72e4a4; font-size:8px; }
+    .saksham-content { display:flex; gap:11px; padding:11px; }
+    .camera-feed { position:relative; flex:1; height:105px; overflow:hidden; background:linear-gradient(140deg,#304c55,#101e2a); }
+    .camera-feed > span { position:absolute; bottom:5px; left:7px; color:#b7e7e8; font:7px 'DM Mono',monospace; }
+    .camera-person { position:absolute; top:18px; left:42%; width:42px; height:75px; border-radius:45% 45% 15% 15%; background:linear-gradient(#7d9ba2,#263f4c); animation:personMove 3s ease-in-out infinite alternate; }
+    .face-box { position:absolute; top:-3px; left:7px; width:27px; height:32px; border:1px solid #71ffad; box-shadow:0 0 10px rgba(80,255,160,.5); }
+    .saksham-stats { display:flex; flex-direction:column; justify-content:space-around; color:#94b8c8; font:7px 'DM Mono',monospace; }
+    .saksham-stats b { display:block; margin-top:4px; color:#e0f7ff; font-size:14px; }
+    .saksham-footer { padding:8px 11px; border-top:1px solid rgba(255,255,255,.1); }
+    @keyframes personMove { to { transform:translateX(9px); } }
+
+    .face-header { display:flex; justify-content:space-between; }
+    .face-header span { color:#7ce5c0; font-size:8px; }
+    .face-scanner { position:relative; height:165px; display:grid; place-items:center; overflow:hidden; background:radial-gradient(circle,#174b58,#081c2a); }
+    .face-outline { position:relative; width:85px; height:112px; border:2px solid #8de8df; border-radius:48% 48% 45% 45%; box-shadow:0 0 20px rgba(80,255,225,.3); animation:faceFloat 3s ease-in-out infinite; }
+    .face-eye { position:absolute; top:38px; width:8px; height:5px; border-radius:50%; background:#b6fff5; }
+    .face-eye.left { left:20px; } .face-eye.right { right:20px; }
+    .face-nose { position:absolute; top:45px; left:40px; height:17px; border-left:1px solid #a5fff1; }
+    .face-mouth { position:absolute; top:76px; left:29px; width:25px; height:9px; border-bottom:1px solid #a5fff1; border-radius:50%; }
+    .face-points { position:absolute; inset:0; border-radius:inherit; opacity:.45; background-image:radial-gradient(#a4fff2 1px,transparent 2px); background-size:13px 13px; }
+    .scan-line { position:absolute; width:100%; height:2px; background:#73ffe1; box-shadow:0 0 12px #73ffe1; animation:scanMove 3s linear infinite alternate; }
+    .face-scanner > span { position:absolute; bottom:8px; color:#9cfff0; font:8px 'DM Mono',monospace; letter-spacing:1px; }
+    @keyframes scanMove { from { top:15%; } to { top:80%; } }
+    @keyframes faceFloat { 50% { transform:translateY(-5px); } }
+
+    .project-meta { display:flex; justify-content:space-between; gap:10px; margin-bottom:10px; color:var(--cyan); font:8px 'DM Mono',monospace; letter-spacing:1px; }
+    .project-card > h3 { margin:0 0 9px; }
+    .project-card > p { flex:1; }
+    .project-card .project-tags { display:flex; flex-wrap:wrap; gap:7px; margin:14px 0; }
+    .project-card .text-link { align-self:flex-start; }
+    @media(max-width:600px) {
+      .project-card .project-visual { height:205px; min-height:205px; }
+      .project-visual > div { width:92%; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .project-visual *, .project-visual *::before, .project-visual *::after { animation:none !important; transition:none !important; }
+    }
+
+  </style>
 </head>
 
 <body>
@@ -34,7 +653,6 @@
     </nav>
 
     <div class="nav-actions">
-
       <a class="nav-contact" href="#contact">Let's talk <span>↗</span></a>
       <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
         <span></span><span></span>
@@ -43,6 +661,7 @@
   </header>
 
   <main>
+    <!-- HERO -->
     <section class="hero" id="home">
       <div class="hero-copy">
         <div class="availability">
@@ -52,10 +671,10 @@
 
         <p class="eyebrow hero-eyebrow">HELLO, I'M ARYA ASWEEN DESAI</p>
 
-        <h1>
-          Ideas into<br>
-          <span class="gradient-text">digital</span><br>
-          experiences<span class="blue-period">.</span>
+        <h1 class="name-heading">
+          ARYA<br>
+          <span class="gradient-text">ASWEEN</span><br>
+          DESAI<span class="blue-period">.</span>
         </h1>
 
         <p class="hero-description">
@@ -78,38 +697,82 @@
         </div>
       </div>
 
-      <div class="hero-art">
+      <!-- LIQUID GLASS DESKTOP COMPUTER -->
+      <div class="hero-art desktop-art">
         <div class="art-topline">
-          <span><i></i> LIVE / 3D STUDY</span>
-          <span>OBJECT 001</span>
+          <span><i></i> WORKSPACE / ONLINE</span>
+          <span>DESKTOP 001</span>
         </div>
 
-        <div class="scene-wrap" id="sceneWrap">
-          <!-- This CSS orb remains visible if WebGL cannot start. -->
-          <div class="fallback-orb" id="fallbackOrb">
-            <div class="fallback-orb-inner"></div>
-            <div class="fallback-highlight"></div>
+        <div class="desktop-scene">
+          <div class="desktop-monitor">
+            <div class="monitor-frame">
+              <div class="monitor-camera"></div>
+
+              <div class="monitor-screen">
+                <div class="desktop-wallpaper"></div>
+
+                <div class="desktop-menu">
+                  <span>◈ ARYA.OS</span>
+                  <span>FILE &nbsp; EDIT &nbsp; VIEW</span>
+                  <span>● ONLINE</span>
+                </div>
+
+                <div class="desktop-icons">
+                  <div class="desktop-icon"><span>▤</span><small>Projects</small></div>
+                  <div class="desktop-icon"><span>⌘</span><small>Terminal</small></div>
+                  <div class="desktop-icon"><span>◈</span><small>About me</small></div>
+                </div>
+
+                <div class="desktop-center">
+                  <span class="terminal-label">WELCOME TO MY WORKSPACE</span>
+                  <h2>ARYA<br><span>ASWEEN DESAI.</span></h2>
+                  <p>COMPUTER SCIENCE &amp; ENGINEERING</p>
+                  <div class="terminal-line">
+                    <span>root@arya:~$</span>
+                    <b>Building ideas into reality...</b>
+                    <i></i>
+                  </div>
+                </div>
+
+                <div class="mini-code-window">
+                  <div class="mini-window-bar">
+                    <span>● &nbsp; ● &nbsp; ●</span>
+                    <span>about_arya.py</span>
+                    <span>↗</span>
+                  </div>
+                  <div class="mini-code-content">
+                    <span><i>01</i> <b>class</b> Arya:</span>
+                    <span><i>02</i> &nbsp; interests = [</span>
+                    <span><i>03</i> &nbsp;&nbsp; "AI", "Web",</span>
+                    <span><i>04</i> &nbsp;&nbsp; "Computer Vision"</span>
+                    <span><i>05</i> &nbsp; ]</span>
+                    <span><i>06</i> &nbsp; <em>status</em> = "Building..."</span>
+                  </div>
+                </div>
+
+                <div class="desktop-status">
+                  <span><i></i> AVAILABLE FOR IDEAS</span>
+                  <span>LOCAL TIME / IST</span>
+                </div>
+
+                <div class="desktop-dock">
+                  <span>◈</span><span>⌘</span><span>◎</span><span>▣</span><span>✳</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="monitor-neck"></div>
+            <div class="monitor-base"></div>
           </div>
-          <canvas id="liquidScene" aria-label="Animated blue liquid glass sculpture"></canvas>
-          <div class="scene-vignette"></div>
         </div>
 
         <div class="art-caption">
           <span class="caption-line"></span>
           <div>
-            <strong>FLUID FORM / 01</strong>
-            <small>Interactive liquid sculpture</small>
+            <strong>DIGITAL WORKSPACE / 01</strong>
+            <small>Designing · Developing · Exploring</small>
           </div>
-        </div>
-
-        <div class="floating-chip chip-top">
-          <span class="chip-symbol">✳</span>
-          <span><strong>Creative technology</strong><small>Always exploring</small></span>
-        </div>
-
-        <div class="floating-chip chip-bottom">
-          <span class="chip-dot"></span>
-          <span><strong>Curiosity in motion</strong><small>Design · Code · AI</small></span>
         </div>
       </div>
 
@@ -120,6 +783,7 @@
       </div>
     </section>
 
+    <!-- ABOUT -->
     <section class="section about-section" id="about">
       <div class="section-index"><span>01</span><i></i><span>ABOUT</span></div>
 
@@ -167,6 +831,7 @@
       </div>
     </section>
 
+    <!-- EXPERTISE -->
     <section class="section skills-section" id="skills">
       <div class="section-index"><span>02</span><i></i><span>EXPERTISE</span></div>
 
@@ -226,6 +891,7 @@
       </div>
     </section>
 
+    <!-- PROJECTS -->
     <section class="section projects-section" id="projects">
       <div class="section-index"><span>03</span><i></i><span>SELECTED WORK</span></div>
 
@@ -241,58 +907,99 @@
       </div>
 
       <div class="projects-grid">
-        <a class="project-card glass-panel" href="https://github.com/aryyadesai-web/AirCanvas" target="_blank" rel="noopener">
-          <div class="project-visual visual-air">
-            <span class="project-number">01 / GESTURE TECHNOLOGY</span>
-            <div class="project-graphic air-graphic">✳</div>
-            <span class="project-visual-caption">HAND TRACKING / INTERACTION</span>
+
+        <!-- PROJECT 1: AIR CANVAS -->
+        <article class="project-card glass-panel">
+          <div class="project-visual air-visual">
+            <div class="air-window">
+              <div class="air-topbar"><span></span><span></span><span></span><small>AIR CANVAS · LIVE</small></div>
+              <div class="air-workspace">
+                <div class="air-toolbar">✦<br>✎<br>◉<br>⌫</div>
+                <div class="air-drawing">
+                  <div class="air-orbit"></div>
+                  <div class="air-star">✳</div>
+                  <div class="air-cursor">☝</div>
+                  <span>Hand tracking active</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="project-meta"><span>COMPUTER VISION</span><b>↗</b></div>
+          <div class="project-meta"><span>COMPUTER VISION</span><span>01 / 04</span></div>
           <h3>Air Canvas</h3>
-          <p>Gesture-based, touch-free drawing using real-time hand tracking.</p>
+          <p>Gesture-based, touch-free drawing using hand tracking with Python, MediaPipe and OpenCV.</p>
           <div class="project-tags"><span>Python</span><span>MediaPipe</span><span>OpenCV</span></div>
-        </a>
+          <a class="text-link" href="https://github.com/aryyadesai-web/AirCanvas" target="_blank" rel="noopener">VIEW PROJECT <span>↗</span></a>
+        </article>
 
-        <a class="project-card glass-panel" href="https://github.com/aryyadesai-web/anhelo" target="_blank" rel="noopener">
-          <div class="project-visual visual-anhelo">
-            <span class="project-number">02 / WEB APPLICATION</span>
-            <div class="project-graphic anhelo-graphic">A.</div>
-            <span class="project-visual-caption">INVENTORY / INTERFACE</span>
+        <!-- PROJECT 2: ANHELO -->
+        <article class="project-card glass-panel">
+          <div class="project-visual anhelo-visual">
+            <div class="anhelo-window">
+              <div class="anhelo-header">anhelo <span>● ● ●</span></div>
+              <div class="anhelo-content">
+                <div class="anhelo-sidebar">◈<br>⌂<br>▦<br>⚙</div>
+                <div class="anhelo-main">
+                  <small>YOUR WORKSPACE</small>
+                  <h3>Welcome back.</h3>
+                  <div class="anhelo-cards"><div>Tasks <b>08</b></div><div>Focus <b>92%</b></div></div>
+                  <div class="anhelo-progress"><span></span></div>
+                  <small>Today's progress</small>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="project-meta"><span>WEB DEVELOPMENT</span><b>↗</b></div>
+          <div class="project-meta"><span>WEB APPLICATION</span><span>02 / 04</span></div>
           <h3>Anhelo</h3>
-          <p>Inventory management interface with sign-in and dashboard UI.</p>
-          <div class="project-tags"><span>React</span><span>Vite</span><span>UI</span></div>
-        </a>
+          <p>A thoughtfully designed digital workspace with a clean interface and interactive dashboard experience.</p>
+          <div class="project-tags"><span>React</span><span>JavaScript</span><span>CSS</span></div>
+          <a class="text-link" href="https://github.com/aryyadesai-web/anhelo" target="_blank" rel="noopener">VIEW PROJECT <span>↗</span></a>
+        </article>
 
-        <article class="project-card glass-panel project-unlinked">
-          <div class="project-visual visual-saksham">
-            <span class="project-number">03 / SURVEILLANCE</span>
-            <div class="project-graphic saksham-graphic">S.</div>
-            <span class="project-visual-caption">EVENTS / MONITORING</span>
+        <!-- PROJECT 3: SAKSHAM -->
+        <article class="project-card glass-panel">
+          <div class="project-visual saksham-visual">
+            <div class="saksham-window">
+              <div class="saksham-header">SAKSHAM <span>● LIVE SYSTEM</span></div>
+              <div class="saksham-content">
+                <div class="camera-feed"><div class="camera-person"><div class="face-box"></div></div><span>CAM 01 · LIVE</span></div>
+                <div class="saksham-stats">
+                  <div>VIOLATIONS <b>04</b></div><div>CAMERAS <b>08</b></div><div>STATUS <b>ACTIVE</b></div>
+                </div>
+              </div>
+              <div class="saksham-footer">● Monitoring system interface preview</div>
+            </div>
           </div>
-          <div class="project-meta"><span>FULL-STACK PROJECT</span><b>↗</b></div>
+          <div class="project-meta"><span>SURVEILLANCE DASHBOARD</span><span>03 / 04</span></div>
           <h3>SAKSHAM</h3>
-          <p>Surveillance and violation monitoring dashboard with event visualisation.</p>
+          <p>A surveillance dashboard interface for viewing camera activity and monitoring reported violations.</p>
           <div class="project-tags"><span>React</span><span>TypeScript</span><span>FastAPI</span></div>
-          <small class="repo-note">Repository link to be added</small>
         </article>
 
-        <article class="project-card glass-panel project-unlinked">
-          <div class="project-visual visual-face">
-            <span class="project-number">04 / COMPUTER VISION</span>
-            <div class="project-graphic face-graphic">◎</div>
-            <span class="project-visual-caption">FACE ANALYSIS / PRIVACY</span>
+        <!-- PROJECT 4: FACE DETECTION -->
+        <article class="project-card glass-panel">
+          <div class="project-visual face-visual">
+            <div class="face-window">
+              <div class="face-header">FACE DETECTION <span>● SCANNING</span></div>
+              <div class="face-scanner">
+                <div class="face-outline">
+                  <div class="face-eye left"></div><div class="face-eye right"></div>
+                  <div class="face-nose"></div><div class="face-mouth"></div><div class="face-points"></div>
+                </div>
+                <div class="scan-line"></div>
+                <span>FACE TRACKING PREVIEW</span>
+              </div>
+            </div>
           </div>
-          <div class="project-meta"><span>AI APPLICATION</span><b>↗</b></div>
+          <div class="project-meta"><span>COMPUTER VISION</span><span>04 / 04</span></div>
           <h3>Real-Time Face Detection</h3>
-          <p>Computer vision project exploring face analysis and privacy-oriented filtering.</p>
-          <div class="project-tags"><span>Python</span><span>OpenCV</span><span>InsightFace</span></div>
-          <small class="repo-note">Repository link to be added</small>
+          <p>A computer vision experiment exploring face detection and real-time visual tracking.</p>
+          <div class="project-tags"><span>Python</span><span>OpenCV</span><span>Computer Vision</span></div>
         </article>
+
       </div>
     </section>
 
+    <!-- EXPERIENCE -->
     <section class="section experience-section" id="experience">
       <div class="section-index"><span>04</span><i></i><span>EXPERIENCE</span></div>
 
@@ -338,6 +1045,7 @@
       </div>
     </section>
 
+    <!-- CONTACT -->
     <section class="contact-section" id="contact">
       <div class="contact-halo"></div>
       <div class="contact-content">
